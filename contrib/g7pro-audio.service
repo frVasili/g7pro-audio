@@ -1,0 +1,13 @@
+[Unit]
+Description=GameSir G7 Pro wireless headset PipeWire sink and mic
+After=pipewire.service pipewire-pulse.service wireplumber.service
+Wants=pipewire.service
+
+[Service]
+Type=simple
+ExecStart=%h/.local/bin/g7pro-audio
+Restart=on-failure
+RestartSec=2
+
+[Install]
+WantedBy=default.target
