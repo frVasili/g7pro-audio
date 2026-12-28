@@ -98,6 +98,8 @@ Verified live against real GameSir G7 Pro (`3537:109c`) hardware, cross-checked 
 
 Protocol details verified against the [`dlundqvist/xone`](https://github.com/dlundqvist/xone) and [`medusalix/xone`](https://github.com/medusalix/xone) Linux kernel drivers.
 
+*Disclosure: much of the code, protocol debugging, and documentation in this repository was written with AI assistance and tested/verified on real hardware.*
+
 ## License
 
 MIT — see [LICENSE](LICENSE).
