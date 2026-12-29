@@ -1,7 +1,8 @@
 [Unit]
 Description=GameSir G7 Pro wireless headset PipeWire sink and mic
-After=pipewire.service pipewire-pulse.service wireplumber.service
+After=graphical-session.target pipewire.service pipewire-pulse.service wireplumber.service
 Wants=pipewire.service
+PartOf=graphical-session.target
 
 [Service]
 Type=simple
@@ -10,4 +11,4 @@ Restart=on-failure
 RestartSec=2
 
 [Install]
-WantedBy=default.target
+WantedBy=graphical-session.target
