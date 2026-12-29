@@ -1389,8 +1389,10 @@ static int usb_run_session(libusb_context *ctx, struct app *app,
 			result = 4;
 			goto out;
 		}
-		session.watch_hotplug = 1;
-		log_info("headset not detected yet -- sink stays ready; select it after plugging earbuds in to try once more (if0/xpad untouched)");
+		/* Do NOT auto-re-handshake on PipeWire stream transitions: apps/games
+		 * probing g7pro-headset or g7pro-mic would repeatedly detach xpad. */
+		log_info("headset not detected yet -- leaving if0/xpad untouched "
+			"(restart g7pro-audio after plugging earbuds in)");
 	} else {
 		*boot_retries = 0;
 		log_info("streaming headset audio on interface 1 alt 1 (EP3 OUT 0x03, "
