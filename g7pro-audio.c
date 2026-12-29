@@ -1290,8 +1290,8 @@ static int usb_run_session(libusb_context *ctx, struct app *app,
 	}
 	*logged_absent = 0;
 	if (was_absent && !app->tone_mode) {
-		/* Give freshly plugged dongle/controller RF link a moment to announce client=1. */
-		if (!sleep_ms_interruptible(1000)) {
+		/* Give freshly plugged dongle/controller RF link time to announce client=1. */
+		if (!sleep_ms_interruptible(1500)) {
 			result = 0;
 			goto out;
 		}
@@ -1383,15 +1383,14 @@ static int usb_run_session(libusb_context *ctx, struct app *app,
 		pw_up = 1;
 	}
 	if (!app->tone_mode && !format_ok) {
-		if (*boot_retries < 3) {
+		if (*boot_retries < 1) {
 			(*boot_retries)++;
-			log_info("headset not ready yet -- retrying handshake (%d/3) in 2 s",
-				*boot_retries);
+			log_info("headset not ready yet -- retrying handshake once in 2 s");
 			result = 4;
 			goto out;
 		}
 		session.watch_hotplug = 1;
-		log_info("headset not detected yet -- sink stays ready; select it after plugging earbuds in to re-handshake (if0/xpad untouched)");
+		log_info("headset not detected yet -- sink stays ready; select it after plugging earbuds in to try once more (if0/xpad untouched)");
 	} else {
 		*boot_retries = 0;
 		log_info("streaming headset audio on interface 1 alt 1 (EP3 OUT 0x03, "
@@ -1462,8 +1461,8 @@ static int usb_run_session(libusb_context *ctx, struct app *app,
 					atomic_load_explicit(&app->pw_mic_streaming,
 					memory_order_acquire);
 				if (cur_s && !prev_streaming &&
-				    (now_ms() - *last_hs_ms >= 3000)) {
-					log_info("sink/mic selected -- re-running headset handshake");
+				    (now_ms() - *last_hs_ms >= 15000)) {
+					log_info("sink/mic selected -- trying headset handshake once");
 					session.hotplug_detected = 1;
 					break;
 				}
@@ -1728,8 +1727,8 @@ int main(int argc, char **argv)
 				break;
 			}
 			if (rc == 3) {
-				/* User selected the sink after plugging earbuds in. */
-				boot_retries = 0;
+				/* User selected the sink/mic after plugging earbuds in:
+				 * try once (do NOT reset boot_retries to avoid spamming if0). */
 				if (!sleep_ms_interruptible(200)) {
 					exit_code = 0;
 					break;
